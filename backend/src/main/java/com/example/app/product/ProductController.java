@@ -62,4 +62,35 @@ public class ProductController {
         productService.delete(id);
         return ResponseEntity.noContent().build();
     }
+
+    @GetMapping("/industry/{industryId}")
+    public ResponseEntity<List<ProductService.ProductDto>> getProductsByIndustryId(@PathVariable UUID industryId) {
+        return ResponseEntity.ok(productService.findByIndustryId(industryId));
+    }
+
+    @GetMapping("/industry/slug/{slug}")
+    public ResponseEntity<List<ProductService.ProductDto>> getProductsByIndustrySlug(@PathVariable String slug) {
+        return ResponseEntity.ok(productService.findByIndustrySlug(slug));
+    }
+
+    @PutMapping("/{id}/industries")
+    public ResponseEntity<ProductService.ProductDto> updateProductIndustries(
+            @PathVariable UUID id,
+            @Valid @RequestBody ProductService.UpdateProductIndustriesRequest request) {
+        return ResponseEntity.ok(productService.updateIndustries(id, request));
+    }
+
+    @PostMapping("/{productId}/industries/{industryId}")
+    public ResponseEntity<ProductService.ProductDto> addIndustryToProduct(
+            @PathVariable UUID productId,
+            @PathVariable UUID industryId) {
+        return ResponseEntity.ok(productService.addIndustry(productId, industryId));
+    }
+
+    @DeleteMapping("/{productId}/industries/{industryId}")
+    public ResponseEntity<ProductService.ProductDto> removeIndustryFromProduct(
+            @PathVariable UUID productId,
+            @PathVariable UUID industryId) {
+        return ResponseEntity.ok(productService.removeIndustry(productId, industryId));
+    }
 }

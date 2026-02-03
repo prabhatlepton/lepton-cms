@@ -15,4 +15,8 @@ public interface ProductRepository extends JpaRepository<Product, UUID> {
     List<Product> findByIsActiveTrueOrderByDisplayOrderAsc();
 
     boolean existsBySlug(String slug);
+
+    List<Product> findByIndustriesId(UUID industryId);
+
+    List<Product> findByIndustriesIdAndIsActiveTrue(UUID industryId);
 }
