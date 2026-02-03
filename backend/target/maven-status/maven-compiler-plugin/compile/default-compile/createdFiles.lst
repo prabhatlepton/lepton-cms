@@ -24,5 +24,6 @@ com/example/app/casestudy/CaseStudyService$CaseStudySummaryDto.class
 com/example/app/casestudy/CaseStudyRepository.class
 com/example/app/industry/IndustryService$IndustrySummaryDto.class
 com/example/app/casestudy/CaseStudyService$CaseStudyDto.class
+com/example/app/casestudy/CaseStudyController.class
 com/example/app/product/Product.class
 com/example/app/product/ProductService$UpdateProductRequest.class
