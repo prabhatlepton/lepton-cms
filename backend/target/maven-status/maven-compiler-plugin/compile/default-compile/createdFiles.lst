@@ -1,0 +1,11 @@
+com/example/app/product/ProductService.class
+com/example/app/industry/Industry.class
+com/example/app/product/ProductService$ProductDto.class
+com/example/app/product/Product$ProductBuilder.class
+com/example/app/product/ProductController.class
+com/example/app/industry/Industry$IndustryBuilder.class
+com/example/app/product/ProductRepository.class
+com/example/app/Application.class
+com/example/app/product/ProductService$CreateProductRequest.class
+com/example/app/product/Product.class
+com/example/app/product/ProductService$UpdateProductRequest.class
