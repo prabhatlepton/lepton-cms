@@ -1,6 +1,8 @@
 /Users/lepton/learning/claude-learning/backend/src/main/java/com/example/app/Application.java
 /Users/lepton/learning/claude-learning/backend/src/main/java/com/example/app/blogpost/BlogPost.java
+/Users/lepton/learning/claude-learning/backend/src/main/java/com/example/app/blogpost/BlogPostController.java
 /Users/lepton/learning/claude-learning/backend/src/main/java/com/example/app/blogpost/BlogPostRepository.java
+/Users/lepton/learning/claude-learning/backend/src/main/java/com/example/app/blogpost/BlogPostService.java
 /Users/lepton/learning/claude-learning/backend/src/main/java/com/example/app/casestudy/CaseStudy.java
 /Users/lepton/learning/claude-learning/backend/src/main/java/com/example/app/casestudy/CaseStudyController.java
 /Users/lepton/learning/claude-learning/backend/src/main/java/com/example/app/casestudy/CaseStudyRepository.java
