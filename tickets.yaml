@@ -1,0 +1,592 @@
+# Ralph Tickets Configuration
+# Sprint: LMT Sprint 1
+# Lepton CMS - Content Management System
+
+project_key: LMT
+issue_type: Task
+epic_issue_type: Epic
+
+global_labels:
+  - cms
+  - fullstack
+
+epics:
+  BACKEND-ENTITIES:
+    summary: "Backend Entity Layer"
+    description: |
+      Core JPA entities for the CMS.
+      Includes Product, Industry, CaseStudy, BlogPost, and Lead entities
+      with Flyway migrations and Spring Data JPA repositories.
+
+  BACKEND-API:
+    summary: "Backend REST API Layer"
+    description: |
+      RESTful API endpoints for all entities.
+      Includes CRUD operations, filtering, pagination,
+      and relationship management between entities.
+
+  AUTH:
+    summary: "Authentication & Authorization"
+    description: |
+      JWT-based authentication system.
+      Includes User entity, Spring Security configuration,
+      login/register endpoints, and role-based access control.
+
+  FRONTEND-SETUP:
+    summary: "Frontend Project Setup"
+    description: |
+      React + TypeScript frontend initialization.
+      Includes Vite configuration, TanStack Query,
+      Tailwind CSS, and base component library.
+
+  FRONTEND-PAGES:
+    summary: "Frontend Public Pages"
+    description: |
+      Public-facing pages for the CMS website.
+      Includes product listings, case studies, blog,
+      contact form, and home page.
+
+  ADMIN-PORTAL:
+    summary: "Admin Dashboard"
+    description: |
+      Administrative portal for content management.
+      Includes login, dashboard, and CRUD interfaces
+      for managing products, case studies, blog posts, and leads.
+
+tickets:
+  # ============================================
+  # BACKEND ENTITIES
+  # ============================================
+  - ref: LMT-118
+    epic: BACKEND-ENTITIES
+    component: product
+    labels: [backend, entity]
+    summary: "Create Product Entity"
+    description: |
+      Create Product entity for managing product catalog.
+
+      ## Requirements
+      - Entity with UUID primary key
+      - Fields: name, slug, shortDescription, longDescription, features (JSON), status, displayOrder
+      - Flyway migration V2__create_products.sql
+      - Repository with CRUD operations
+
+      ## Acceptance Criteria
+      - [ ] Product entity created with all fields
+      - [ ] Flyway migration runs successfully
+      - [ ] ProductRepository extends JpaRepository
+      - [ ] Unit tests pass
+
+  - ref: LMT-120
+    epic: BACKEND-ENTITIES
+    component: industry
+    labels: [backend, entity]
+    summary: "Create Industry Entity"
+    description: |
+      Create Industry entity for categorizing products.
+
+      ## Requirements
+      - Entity with UUID primary key
+      - Fields: name, slug, description, icon, displayOrder
+      - Flyway migration V3__create_industries.sql
+
+      ## Acceptance Criteria
+      - [ ] Industry entity created with all fields
+      - [ ] Flyway migration runs successfully
+      - [ ] IndustryRepository extends JpaRepository
+
+  - ref: LMT-122
+    epic: BACKEND-ENTITIES
+    component: casestudy
+    labels: [backend, entity]
+    summary: "Create Case Study Entity"
+    description: |
+      Create Case Study entity for customer success stories.
+
+      ## Requirements
+      - Entity with UUID primary key
+      - Fields: title, slug, client, challenge, solution, results, industry, products
+      - Flyway migration V4__create_case_studies.sql
+
+      ## Acceptance Criteria
+      - [ ] CaseStudy entity created with all fields
+      - [ ] Flyway migration runs successfully
+      - [ ] CaseStudyRepository extends JpaRepository
+
+  - ref: LMT-124
+    epic: BACKEND-ENTITIES
+    component: blog
+    labels: [backend, entity]
+    summary: "Create Blog Post Entity"
+    description: |
+      Create Blog Post entity for content management.
+
+      ## Requirements
+      - Entity with UUID primary key
+      - Fields: title, slug, content, excerpt, author, publishedAt, tags
+      - Flyway migration V5__create_blog_posts.sql
+
+      ## Acceptance Criteria
+      - [ ] BlogPost entity created with all fields
+      - [ ] Flyway migration runs successfully
+      - [ ] BlogPostRepository extends JpaRepository
+
+  - ref: LMT-126
+    epic: BACKEND-ENTITIES
+    component: lead
+    labels: [backend, entity]
+    summary: "Create Lead Entity"
+    description: |
+      Create Lead entity for contact form submissions.
+
+      ## Requirements
+      - Entity with UUID primary key
+      - Fields: name, email, company, phone, message, source, products, industries
+      - Flyway migration V6__create_leads.sql
+
+      ## Acceptance Criteria
+      - [ ] Lead entity created with all fields
+      - [ ] Flyway migration runs successfully
+      - [ ] LeadRepository extends JpaRepository
+
+  # ============================================
+  # BACKEND API ENDPOINTS
+  # ============================================
+  - ref: LMT-119
+    epic: BACKEND-API
+    component: product
+    depends_on: [LMT-118]
+    labels: [backend, api]
+    summary: "Add Product API Endpoints"
+    description: |
+      Create REST API endpoints for Product entity.
+
+      ## Endpoints
+      - GET /api/v1/products - List all products (public)
+      - GET /api/v1/products/{id} - Get product by ID (public)
+      - GET /api/v1/products/slug/{slug} - Get product by slug (public)
+      - POST /api/v1/products - Create product (admin)
+      - PUT /api/v1/products/{id} - Update product (admin)
+      - DELETE /api/v1/products/{id} - Delete product (admin)
+
+      ## Acceptance Criteria
+      - [ ] ProductController with all endpoints
+      - [ ] ProductService with business logic
+      - [ ] ProductDTO for request/response
+      - [ ] Integration tests pass
+
+  - ref: LMT-121
+    epic: BACKEND-API
+    component: industry
+    depends_on: [LMT-118, LMT-120]
+    labels: [backend, api]
+    summary: "Link Products to Industries"
+    description: |
+      Create many-to-many relationship between Products and Industries.
+
+      ## Requirements
+      - Junction table product_industries
+      - API to get products by industry
+      - API to get industries for a product
+
+      ## Acceptance Criteria
+      - [ ] Many-to-many mapping configured
+      - [ ] GET /api/v1/industries/{id}/products endpoint
+      - [ ] GET /api/v1/products/{id}/industries endpoint
+      - [ ] Flyway migration for junction table
+
+  - ref: LMT-123
+    epic: BACKEND-API
+    component: casestudy
+    depends_on: [LMT-122]
+    labels: [backend, api]
+    summary: "Add Case Study API Endpoints"
+    description: |
+      Create REST API endpoints for Case Study entity.
+
+      ## Endpoints
+      - GET /api/v1/case-studies - List all case studies
+      - GET /api/v1/case-studies/{id} - Get case study by ID
+      - GET /api/v1/case-studies/slug/{slug} - Get by slug
+      - POST /api/v1/case-studies - Create (admin)
+      - PUT /api/v1/case-studies/{id} - Update (admin)
+      - DELETE /api/v1/case-studies/{id} - Delete (admin)
+
+      ## Acceptance Criteria
+      - [ ] CaseStudyController with all endpoints
+      - [ ] Filter by industry and product
+      - [ ] CaseStudyDTO for request/response
+
+  - ref: LMT-125
+    epic: BACKEND-API
+    component: blog
+    depends_on: [LMT-124]
+    labels: [backend, api]
+    summary: "Add Blog API Endpoints"
+    description: |
+      Create REST API endpoints for Blog Post entity.
+
+      ## Endpoints
+      - GET /api/v1/blog - List posts with pagination
+      - GET /api/v1/blog/{id} - Get post by ID
+      - GET /api/v1/blog/slug/{slug} - Get post by slug
+      - POST /api/v1/blog - Create post (admin)
+      - PUT /api/v1/blog/{id} - Update post (admin)
+      - DELETE /api/v1/blog/{id} - Delete post (admin)
+
+      ## Acceptance Criteria
+      - [ ] BlogController with all endpoints
+      - [ ] Pagination and tag filtering
+      - [ ] BlogPostDTO for request/response
+
+  - ref: LMT-127
+    epic: BACKEND-API
+    component: lead
+    depends_on: [LMT-126]
+    labels: [backend, api]
+    summary: "Add Lead API Endpoints"
+    description: |
+      Create REST API endpoints for Lead entity.
+
+      ## Endpoints
+      - POST /api/v1/leads - Submit lead (public, no auth)
+      - GET /api/v1/leads - List leads (admin only)
+      - GET /api/v1/leads/{id} - Get lead by ID (admin)
+      - PUT /api/v1/leads/{id}/status - Update lead status (admin)
+
+      ## Acceptance Criteria
+      - [ ] LeadController with all endpoints
+      - [ ] Public endpoint for lead submission
+      - [ ] Admin-only endpoints secured
+
+  # ============================================
+  # AUTHENTICATION
+  # ============================================
+  - ref: LMT-128
+    epic: AUTH
+    component: auth
+    labels: [backend, auth, security]
+    summary: "Add Authentication Module"
+    description: |
+      Add JWT-based authentication for admin users.
+
+      ## Requirements
+      - User entity with email, password, roles
+      - JWT token generation and validation
+      - Login/register endpoints
+      - Spring Security configuration
+      - Password encryption with BCrypt
+
+      ## Endpoints
+      - POST /api/v1/auth/register - Register new user
+      - POST /api/v1/auth/login - Login and get JWT token
+      - GET /api/v1/auth/me - Get current user info
+
+      ## Acceptance Criteria
+      - [ ] User entity with roles
+      - [ ] JwtService for token operations
+      - [ ] SecurityConfig with stateless sessions
+      - [ ] Protected endpoints require valid JWT
+
+  # ============================================
+  # FRONTEND SETUP
+  # ============================================
+  - ref: LMT-129
+    epic: FRONTEND-SETUP
+    component: frontend-core
+    labels: [frontend, setup]
+    summary: "Setup Frontend Project Structure"
+    description: |
+      Initialize React + TypeScript frontend with Vite.
+
+      ## Requirements
+      - Vite + React + TypeScript
+      - TanStack Query for data fetching
+      - Tailwind CSS for styling
+      - React Router v6 for navigation
+      - Axios for API calls
+
+      ## Acceptance Criteria
+      - [ ] Project builds successfully
+      - [ ] API client configured
+      - [ ] Router setup with lazy loading
+      - [ ] Environment variables configured
+
+  - ref: LMT-130
+    epic: FRONTEND-SETUP
+    component: frontend-ui
+    depends_on: [LMT-129]
+    labels: [frontend, components]
+    summary: "Create Base UI Components"
+    description: |
+      Create reusable UI components.
+
+      ## Components
+      - Button (variants: primary, secondary, outline, ghost)
+      - Card (with header, body, footer)
+      - Input, Select, Textarea (with validation states)
+      - Alert (info, success, warning, error)
+      - Badge, Loading spinner, EmptyState
+      - Typography components (Heading, Text)
+
+      ## Acceptance Criteria
+      - [ ] All components created with TypeScript props
+      - [ ] Tailwind styling applied
+      - [ ] Storybook stories (optional)
+
+  - ref: LMT-131
+    epic: FRONTEND-SETUP
+    component: frontend-ui
+    depends_on: [LMT-130]
+    labels: [frontend, layout]
+    summary: "Create Layout Components"
+    description: |
+      Create layout components.
+
+      ## Components
+      - Header with navigation menu
+      - Footer with links and copyright
+      - Sidebar for admin pages
+      - MainLayout wrapper (header + content + footer)
+      - AdminLayout wrapper (header + sidebar + content)
+
+      ## Acceptance Criteria
+      - [ ] Responsive layouts
+      - [ ] Mobile navigation menu
+      - [ ] Active link highlighting
+
+  # ============================================
+  # FRONTEND PUBLIC PAGES
+  # ============================================
+  - ref: LMT-132
+    epic: FRONTEND-PAGES
+    component: product
+    depends_on: [LMT-119, LMT-131]
+    labels: [frontend, pages]
+    summary: "Create Products List Page"
+    description: |
+      Create products listing page.
+
+      ## Features
+      - Grid/list view toggle
+      - Filter by industry
+      - Search functionality
+      - Loading and empty states
+
+      ## Acceptance Criteria
+      - [ ] Fetches products from API
+      - [ ] Industry filter working
+      - [ ] Responsive grid layout
+
+  - ref: LMT-133
+    epic: FRONTEND-PAGES
+    component: product
+    depends_on: [LMT-132]
+    labels: [frontend, pages]
+    summary: "Create Product Detail Page"
+    description: |
+      Create product detail page.
+
+      ## Features
+      - Product information display
+      - Features list
+      - Related products section
+      - Contact/demo CTA button
+
+      ## Acceptance Criteria
+      - [ ] Fetches product by slug
+      - [ ] Displays all product fields
+      - [ ] Related products shown
+
+  - ref: LMT-134
+    epic: FRONTEND-PAGES
+    component: casestudy
+    depends_on: [LMT-123, LMT-131]
+    labels: [frontend, pages]
+    summary: "Create Case Studies List Page"
+    description: |
+      Create case studies listing page.
+
+      ## Features
+      - Grid of case study cards
+      - Filter by industry
+      - Filter by product
+      - Search functionality
+
+      ## Acceptance Criteria
+      - [ ] Fetches case studies from API
+      - [ ] Filters working
+      - [ ] Responsive card layout
+
+  - ref: LMT-135
+    epic: FRONTEND-PAGES
+    component: casestudy
+    depends_on: [LMT-134]
+    labels: [frontend, pages]
+    summary: "Create Case Study Detail Page"
+    description: |
+      Create case study detail page.
+
+      ## Features
+      - Challenge section
+      - Solution section
+      - Results section (metrics)
+      - Client information
+      - Related case studies
+
+      ## Acceptance Criteria
+      - [ ] Fetches case study by slug
+      - [ ] All sections displayed
+      - [ ] Related case studies shown
+
+  - ref: LMT-136
+    epic: FRONTEND-PAGES
+    component: blog
+    depends_on: [LMT-125, LMT-131]
+    labels: [frontend, pages]
+    summary: "Create Blog List Page"
+    description: |
+      Create blog listing page.
+
+      ## Features
+      - Blog post cards with excerpts
+      - Pagination (infinite scroll or numbered)
+      - Tag filtering
+      - Search by title
+
+      ## Acceptance Criteria
+      - [ ] Fetches blog posts from API
+      - [ ] Pagination working
+      - [ ] Tag filter working
+
+  - ref: LMT-137
+    epic: FRONTEND-PAGES
+    component: blog
+    depends_on: [LMT-136]
+    labels: [frontend, pages]
+    summary: "Create Blog Post Detail Page"
+    description: |
+      Create blog post detail page.
+
+      ## Features
+      - Full post content (markdown rendered)
+      - Author information
+      - Published date
+      - Tags display
+      - Related posts
+
+      ## Acceptance Criteria
+      - [ ] Fetches post by slug
+      - [ ] Content rendered properly
+      - [ ] Related posts shown
+
+  - ref: LMT-138
+    epic: FRONTEND-PAGES
+    component: lead
+    depends_on: [LMT-127, LMT-130]
+    labels: [frontend, forms]
+    summary: "Create Contact Form Component"
+    description: |
+      Create contact form component.
+
+      ## Features
+      - Form fields: name, email, company, phone, message
+      - Product/industry multi-select
+      - Client-side validation
+      - Submit to leads API
+      - Success/error feedback
+
+      ## Acceptance Criteria
+      - [ ] All form fields implemented
+      - [ ] Validation messages shown
+      - [ ] Submits to /api/v1/leads
+      - [ ] Shows success message
+
+  - ref: LMT-139
+    epic: FRONTEND-PAGES
+    component: lead
+    depends_on: [LMT-138]
+    labels: [frontend, pages]
+    summary: "Create Contact Page"
+    description: |
+      Create contact page.
+
+      ## Features
+      - Contact form component
+      - Company information section
+      - Office locations (optional)
+      - Social media links
+
+      ## Acceptance Criteria
+      - [ ] Contact form embedded
+      - [ ] Company info displayed
+      - [ ] Responsive layout
+
+  - ref: LMT-140
+    epic: FRONTEND-PAGES
+    component: frontend-core
+    depends_on: [LMT-132, LMT-134]
+    labels: [frontend, pages]
+    summary: "Create Home Page"
+    description: |
+      Create home page.
+
+      ## Features
+      - Hero section with CTA
+      - Featured products carousel
+      - Recent case studies
+      - Blog preview
+      - Newsletter signup
+      - CTA sections
+
+      ## Acceptance Criteria
+      - [ ] Hero section with animation
+      - [ ] Featured products shown
+      - [ ] Recent case studies shown
+      - [ ] All CTAs functional
+
+  # ============================================
+  # ADMIN PORTAL
+  # ============================================
+  - ref: LMT-141
+    epic: ADMIN-PORTAL
+    component: admin
+    depends_on: [LMT-128, LMT-131]
+    labels: [frontend, admin]
+    summary: "Create Admin Login Page"
+    description: |
+      Create admin login page.
+
+      ## Features
+      - Email/password form
+      - Form validation
+      - JWT token storage (localStorage)
+      - Redirect to dashboard after login
+      - "Forgot password" link (future)
+
+      ## Acceptance Criteria
+      - [ ] Login form working
+      - [ ] JWT stored on success
+      - [ ] Redirects to dashboard
+      - [ ] Error messages shown
+
+  - ref: LMT-142
+    epic: ADMIN-PORTAL
+    component: admin
+    depends_on: [LMT-141]
+    labels: [frontend, admin]
+    summary: "Create Admin Dashboard"
+    description: |
+      Create admin dashboard.
+
+      ## Features
+      - Overview statistics cards
+      - Recent leads table
+      - Quick action buttons
+      - Navigation to CRUD pages
+
+      ## Acceptance Criteria
+      - [ ] Stats cards showing counts
+      - [ ] Recent leads displayed
+      - [ ] Navigation to all sections
+      - [ ] Protected route (requires auth)
