@@ -3,6 +3,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import Home from './pages/Home'
 import Products from './pages/Products'
 import ProductDetail from './pages/ProductDetail'
+import CaseStudies from './pages/CaseStudies'
 
 const queryClient = new QueryClient()
 
@@ -14,6 +15,7 @@ function App() {
           <Route path="/" element={<Home />} />
           <Route path="/products" element={<Products />} />
           <Route path="/products/:slug" element={<ProductDetail />} />
+          <Route path="/case-studies" element={<CaseStudies />} />
         </Routes>
       </BrowserRouter>
     </QueryClientProvider>
