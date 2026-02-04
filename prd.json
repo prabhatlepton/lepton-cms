@@ -1,0 +1,177 @@
+{
+  "project": "LMT Sprint",
+  "branchName": "feature/lmt-128",
+  "description": "Tickets synced from Jira project LMT",
+  "syncedFromJira": true,
+  "syncedAt": "2026-02-04T03:33:28Z",
+  "userStories": [
+    {
+      "id": "LMT-129",
+      "title": "Setup Frontend Project Structure",
+      "description": "See Jira ticket for details",
+      "acceptanceCriteria": [
+        "Implement as described in Jira ticket"
+      ],
+      "priority": 3,
+      "passes": true,
+      "notes": "Labels: cms, frontend, fullstack, setup",
+      "jiraUrl": "https://leptonsoftware-team.atlassian.net/browse/LMT-129"
+    },
+    {
+      "id": "LMT-130",
+      "title": "Create Base UI Components",
+      "description": "See Jira ticket for details",
+      "acceptanceCriteria": [
+        "Implement as described in Jira ticket"
+      ],
+      "priority": 3,
+      "passes": true,
+      "notes": "Labels: cms, components, frontend, fullstack",
+      "jiraUrl": "https://leptonsoftware-team.atlassian.net/browse/LMT-130"
+    },
+    {
+      "id": "LMT-131",
+      "title": "Create Layout Components",
+      "description": "See Jira ticket for details",
+      "acceptanceCriteria": [
+        "Implement as described in Jira ticket"
+      ],
+      "priority": 3,
+      "passes": true,
+      "notes": "Labels: cms, frontend, fullstack, layout",
+      "jiraUrl": "https://leptonsoftware-team.atlassian.net/browse/LMT-131"
+    },
+    {
+      "id": "LMT-132",
+      "title": "Create Products List Page",
+      "description": "See Jira ticket for details",
+      "acceptanceCriteria": [
+        "Implement as described in Jira ticket"
+      ],
+      "priority": 3,
+      "passes": true,
+      "notes": "Labels: cms, frontend, fullstack, pages",
+      "jiraUrl": "https://leptonsoftware-team.atlassian.net/browse/LMT-132"
+    },
+    {
+      "id": "LMT-133",
+      "title": "Create Product Detail Page",
+      "description": "See Jira ticket for details",
+      "acceptanceCriteria": [
+        "Implement as described in Jira ticket"
+      ],
+      "priority": 3,
+      "passes": false,
+      "notes": "Labels: cms, frontend, fullstack, pages",
+      "jiraUrl": "https://leptonsoftware-team.atlassian.net/browse/LMT-133"
+    },
+    {
+      "id": "LMT-134",
+      "title": "Create Case Studies List Page",
+      "description": "See Jira ticket for details",
+      "acceptanceCriteria": [
+        "Implement as described in Jira ticket"
+      ],
+      "priority": 3,
+      "passes": false,
+      "notes": "Labels: cms, frontend, fullstack, pages",
+      "jiraUrl": "https://leptonsoftware-team.atlassian.net/browse/LMT-134"
+    },
+    {
+      "id": "LMT-135",
+      "title": "Create Case Study Detail Page",
+      "description": "See Jira ticket for details",
+      "acceptanceCriteria": [
+        "Implement as described in Jira ticket"
+      ],
+      "priority": 3,
+      "passes": false,
+      "notes": "Labels: cms, frontend, fullstack, pages",
+      "jiraUrl": "https://leptonsoftware-team.atlassian.net/browse/LMT-135"
+    },
+    {
+      "id": "LMT-136",
+      "title": "Create Blog List Page",
+      "description": "See Jira ticket for details",
+      "acceptanceCriteria": [
+        "Implement as described in Jira ticket"
+      ],
+      "priority": 3,
+      "passes": false,
+      "notes": "Labels: cms, frontend, fullstack, pages",
+      "jiraUrl": "https://leptonsoftware-team.atlassian.net/browse/LMT-136"
+    },
+    {
+      "id": "LMT-137",
+      "title": "Create Blog Post Detail Page",
+      "description": "See Jira ticket for details",
+      "acceptanceCriteria": [
+        "Implement as described in Jira ticket"
+      ],
+      "priority": 3,
+      "passes": false,
+      "notes": "Labels: cms, frontend, fullstack, pages",
+      "jiraUrl": "https://leptonsoftware-team.atlassian.net/browse/LMT-137"
+    },
+    {
+      "id": "LMT-138",
+      "title": "Create Contact Form Component",
+      "description": "See Jira ticket for details",
+      "acceptanceCriteria": [
+        "Implement as described in Jira ticket"
+      ],
+      "priority": 3,
+      "passes": false,
+      "notes": "Labels: cms, forms, frontend, fullstack",
+      "jiraUrl": "https://leptonsoftware-team.atlassian.net/browse/LMT-138"
+    },
+    {
+      "id": "LMT-139",
+      "title": "Create Contact Page",
+      "description": "See Jira ticket for details",
+      "acceptanceCriteria": [
+        "Implement as described in Jira ticket"
+      ],
+      "priority": 3,
+      "passes": false,
+      "notes": "Labels: cms, frontend, fullstack, pages",
+      "jiraUrl": "https://leptonsoftware-team.atlassian.net/browse/LMT-139"
+    },
+    {
+      "id": "LMT-140",
+      "title": "Create Home Page",
+      "description": "See Jira ticket for details",
+      "acceptanceCriteria": [
+        "Implement as described in Jira ticket"
+      ],
+      "priority": 3,
+      "passes": false,
+      "notes": "Labels: cms, frontend, fullstack, pages",
+      "jiraUrl": "https://leptonsoftware-team.atlassian.net/browse/LMT-140"
+    },
+    {
+      "id": "LMT-141",
+      "title": "Create Admin Login Page",
+      "description": "See Jira ticket for details",
+      "acceptanceCriteria": [
+        "Implement as described in Jira ticket"
+      ],
+      "priority": 3,
+      "passes": false,
+      "notes": "Labels: admin, cms, frontend, fullstack",
+      "jiraUrl": "https://leptonsoftware-team.atlassian.net/browse/LMT-141"
+    },
+    {
+      "id": "LMT-142",
+      "title": "Create Admin Dashboard",
+      "description": "See Jira ticket for details",
+      "acceptanceCriteria": [
+        "Implement as described in Jira ticket"
+      ],
+      "priority": 3,
+      "passes": false,
+      "notes": "Labels: admin, cms, frontend, fullstack",
+      "jiraUrl": "https://leptonsoftware-team.atlassian.net/browse/LMT-142"
+    }
+  ]
+}
