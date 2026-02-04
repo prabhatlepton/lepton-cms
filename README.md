@@ -1,10 +1,21 @@
-# Fullstack Application
+# Lepton CMS
 
 Autonomous AI-powered development using Ralph + Jira integration.
 
 **Supported Stack:**
-- **Backend**: Spring Boot (Java) - Monolithic
-- **Frontend**: React + TypeScript
+- **Backend**: Spring Boot 3.2 (Java 21) with PostgreSQL
+- **Frontend**: React + TypeScript + Vite + TanStack Query
+
+## Current Sprint: LMT Sprint 1
+
+| Epic | Tickets | Description |
+|------|---------|-------------|
+| Backend Entities | LMT-118, 120, 122, 124, 126 | Product, Industry, CaseStudy, BlogPost, Lead |
+| Backend API | LMT-119, 121, 123, 125, 127 | REST endpoints for all entities |
+| Authentication | LMT-128 | JWT auth with Spring Security |
+| Frontend Setup | LMT-129, 130, 131 | React project, UI components, layouts |
+| Frontend Pages | LMT-132-140 | Products, CaseStudies, Blog, Contact, Home |
+| Admin Portal | LMT-141, 142 | Login page and dashboard |
 
 ---
 
@@ -16,23 +27,36 @@ project/
 │   ├── pom.xml
 │   └── src/main/java/com/<group>/<package>/
 │       ├── Application.java
+│       ├── config/             # Security, JWT configuration
 │       ├── product/            # Feature package
 │       │   ├── Product.java
 │       │   ├── ProductRepository.java
 │       │   ├── ProductService.java
 │       │   └── ProductController.java
+│       ├── auth/               # Authentication module
 │       └── ...
 │
 ├── frontend/                   # React + TypeScript app
 │   ├── package.json
 │   └── src/
-│       ├── components/
-│       ├── pages/
-│       ├── services/
-│       └── hooks/
+│       ├── components/         # Reusable UI components
+│       ├── pages/              # Route pages
+│       ├── services/           # API clients
+│       └── hooks/              # Custom React hooks
 │
-├── .ralphy/                    # Ralph automation
-└── docker-compose.yml          # Infrastructure
+├── .ralphy/                    # Ralph automation scripts
+│   ├── scripts/
+│   │   ├── ralph-jira.sh       # Main workflow script
+│   │   ├── jira-import.sh      # Import tickets to Jira
+│   │   ├── jira-sync.sh        # Sync tickets from Jira
+│   │   └── state-manager.sh    # State management utilities
+│   └── README.md
+│
+├── tickets.yaml                # Ticket definitions with epics
+├── prd.json                    # Synced tickets from Jira
+├── progress.txt                # Human-readable progress log
+├── .ralph-state.json           # Machine-readable state
+└── docker-compose.yml          # Infrastructure (PostgreSQL)
 ```
 
 ---
@@ -85,44 +109,90 @@ docker-compose up -d
 ## Step 1: Create tickets.yaml
 
 ```yaml
-# Configuration (supports ${VAR:-default} syntax)
-project_key: ${JIRA_PROJECT_KEY:-LMT}
-issue_type: ${JIRA_ISSUE_TYPE:-Task}
-epic_issue_type: ${JIRA_EPIC_ISSUE_TYPE:-Epic}
+# Configuration
+project_key: LMT
+issue_type: Task
+epic_issue_type: Epic
 
 global_labels:
   - fullstack
   - cms
 
+# Define epics with summary and description
 epics:
-  BE-CORE:
-    name: Backend Core
-    summary: Backend Core Entities & Infrastructure
-  FE-CORE:
-    name: Frontend Core
-    summary: Frontend Core Setup & Components
+  BACKEND-ENTITIES:
+    summary: "Backend Entity Layer"
+    description: |
+      Core JPA entities for the CMS.
+      Includes Flyway migrations and Spring Data JPA repositories.
+
+  BACKEND-API:
+    summary: "Backend REST API Layer"
+    description: |
+      RESTful API endpoints for all entities.
+      Includes CRUD operations and filtering.
+
+  FRONTEND-SETUP:
+    summary: "Frontend Project Setup"
+    description: |
+      React + TypeScript frontend initialization.
+      Includes Vite, TanStack Query, and Tailwind CSS.
 
 tickets:
-  # Backend ticket
-  - ref: LMT-1
-    epic: BE-CORE
-    component: backend
+  # Backend Entity
+  - ref: LMT-118
+    epic: BACKEND-ENTITIES
+    component: product
     labels: [backend, entity]
-    summary: Create Product Entity
+    summary: "Create Product Entity"
     description: |
-      ## Acceptance Criteria
-      - Entity with UUID primary key
-      - Flyway migration created
-      - Repository with CRUD operations
-    depends_on: []
+      Create Product entity for managing product catalog.
 
-  # Frontend ticket (depends on backend)
-  - ref: LMT-12
-    epic: FE-CORE
-    component: frontend
-    labels: [frontend, setup]
-    summary: Setup Frontend Project Structure
-    depends_on: []
+      ## Requirements
+      - Entity with UUID primary key
+      - Fields: name, slug, description, status
+      - Flyway migration V2__create_products.sql
+
+      ## Acceptance Criteria
+      - [ ] Product entity created with all fields
+      - [ ] Flyway migration runs successfully
+      - [ ] ProductRepository extends JpaRepository
+
+  # Backend API (depends on entity)
+  - ref: LMT-119
+    epic: BACKEND-API
+    component: product
+    depends_on: [LMT-118]
+    labels: [backend, api]
+    summary: "Add Product API Endpoints"
+    description: |
+      Create REST API endpoints for Product entity.
+
+      ## Endpoints
+      - GET /api/v1/products - List all products
+      - POST /api/v1/products - Create product (admin)
+
+      ## Acceptance Criteria
+      - [ ] ProductController with all endpoints
+      - [ ] ProductService with business logic
+
+  # Frontend (depends on API)
+  - ref: LMT-132
+    epic: FRONTEND-SETUP
+    component: product
+    depends_on: [LMT-119]
+    labels: [frontend, pages]
+    summary: "Create Products List Page"
+    description: |
+      Create products listing page.
+
+      ## Features
+      - Grid view of products
+      - Filter by category
+
+      ## Acceptance Criteria
+      - [ ] Fetches products from API
+      - [ ] Responsive grid layout
 ```
 
 ---
@@ -271,6 +341,55 @@ Ralph automatically retries on transient failures (network issues, token expiry)
 
 ---
 
+## State Management & Resumability
+
+Ralph tracks progress in `.ralph-state.json` for crash recovery and resumability:
+
+```json
+{
+  "version": "1.0",
+  "currentTicket": "LMT-119",
+  "currentStep": "implemented",
+  "startedAt": "2026-02-04T09:00:00Z",
+  "lastUpdated": "2026-02-04T09:05:30Z",
+  "completedTickets": [
+    {"id": "LMT-118", "pr": "https://github.com/org/repo/pull/1", "completedAt": "..."}
+  ],
+  "failedTickets": []
+}
+```
+
+**State Commands:**
+
+```bash
+# View current state
+.ralphy/scripts/ralph-jira.sh --show-state
+
+# Reset state (start fresh)
+.ralphy/scripts/ralph-jira.sh --reset-state
+
+# Clear stuck "in progress" ticket
+.ralphy/scripts/ralph-jira.sh --clear-in-progress
+```
+
+**Progress Tracking:**
+
+Progress is also logged to `progress.txt`:
+
+```
+[2026-02-04 09:03:28] Started working on LMT-118
+[2026-02-04 09:03:28]   [branched] completed
+[2026-02-04 09:03:30]   [jira_started] completed
+[2026-02-04 09:07:25]   [implemented] completed
+[2026-02-04 09:07:30]   [tested] completed
+[2026-02-04 09:07:35]   [pushed] completed
+[2026-02-04 09:07:54]   [pr_created] completed
+[2026-02-04 09:07:58]   [jira_completed] completed
+[2026-02-04 09:07:58] Completed LMT-118 (PR: https://github.com/org/repo/pull/1)
+```
+
+---
+
 ## Multi-Developer Teams
 
 Each developer runs Ralph with their own filters:
@@ -307,6 +426,9 @@ export JIRA_SPRINT="active"
 | `ralph-jira.sh --my-tickets --active-sprint` | Run workflow for your tickets |
 | `ralph-jira.sh --assignee john@company.com --sprint "Sprint 5"` | Run for specific developer/sprint |
 | `ralph-jira.sh --sync-only` | Preview only (no implementation) |
+| `ralph-jira.sh --show-state` | View current progress state |
+| `ralph-jira.sh --reset-state` | Reset state and start fresh |
+| `ralph-jira.sh --clear-in-progress` | Clear stuck in-progress ticket |
 
 ---
 

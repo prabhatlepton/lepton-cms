@@ -1,0 +1,230 @@
+# AGENTS.md - AI Agent Guidelines for LeptonMaps
+
+This file contains patterns and guidelines discovered during development that AI agents should follow.
+
+## Project Context
+
+LeptonMaps is a multi-module Spring Boot application with:
+- 5 backend services (platform, data, geo, intelligence, ai)
+- Shared libraries (common-core, security-lib, etc.)
+- PostgreSQL with per-service schemas
+- Flyway for database migrations
+
+## Critical Rules
+
+### 1. One Story Per Iteration
+- Implement ONLY the current story
+- Do not refactor unrelated code
+- Keep changes focused and reviewable
+
+### 2. Follow Existing Patterns
+- Read existing code before writing new code
+- Match the style of adjacent files
+- Use patterns from .ralphy/config.yaml
+
+### 3. Quality Gates
+- Code must compile: `./mvnw compile`
+- Tests should pass: `./mvnw test`
+- Format code: `./mvnw spotless:apply`
+
+## LeptonMaps Coding Patterns
+
+### Entity Pattern
+```java
+@Entity
+@Table(name = "table_name", indexes = {
+    @Index(name = "idx_table_column", columnList = "column")
+})
+@Getter @Setter @NoArgsConstructor @AllArgsConstructor @Builder
+public class EntityName {
+    @Id
+    @GeneratedValue(strategy = GenerationType.UUID)
+    private UUID id;
+
+    // Always include audit fields
+    @Column(name = "created_at", nullable = false, updatable = false)
+    private Instant createdAt;
+
+    @Column(name = "updated_at")
+    private Instant updatedAt;
+
+    @PrePersist
+    protected void onCreate() {
+        createdAt = Instant.now();
+        updatedAt = Instant.now();
+    }
+
+    @PreUpdate
+    protected void onUpdate() {
+        updatedAt = Instant.now();
+    }
+}
+```
+
+### Service Pattern (No Interface)
+```java
+@Service
+@RequiredArgsConstructor
+@Slf4j
+public class MyService {
+    private final MyRepository repository;
+
+    @Transactional
+    public MyResponse doSomething(MyRequest request) {
+        // Implementation
+    }
+
+    // Nested DTOs
+    public record MyRequest(String field) {}
+    public record MyResponse(UUID id, String field) {}
+}
+```
+
+### Controller Pattern
+```java
+@RestController
+@RequestMapping("/v1/resources")  // Note: /v1/ not /api/v1/
+@RequiredArgsConstructor
+public class MyController {
+    private final MyService service;
+
+    @PostMapping
+    public ResponseEntity<MyResponse> create(@Valid @RequestBody MyRequest request) {
+        return ResponseEntity.status(HttpStatus.CREATED).body(service.create(request));
+    }
+}
+```
+
+### Migration Pattern
+```sql
+-- Description of what this migration does
+
+SET search_path TO {schema_name};
+
+CREATE TABLE table_name (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    -- columns
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP NOT NULL,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE INDEX idx_table_column ON table_name(column);
+
+COMMENT ON TABLE table_name IS 'Description';
+```
+
+## Common Gotchas
+
+### 1. Migration Versions
+- Always check existing migrations before creating new ones
+- Use sequential version numbers
+- Never modify migrations that have been applied
+
+### 2. Schema Names
+- platform-service uses `platform` schema
+- data-service uses `data` schema
+- Always SET search_path at start of migration
+
+### 3. Package Structure
+- Base: `com.lepton.<service>.<module>`
+- Example: `com.lepton.platform.auth.service.AuthenticationService`
+
+### 4. Dependency Injection
+- Use `@RequiredArgsConstructor` ONLY
+- Never use `@Autowired`
+
+### 5. DTOs
+- Prefer Java records
+- Can be nested in service class
+- Use `@Valid` for request validation
+
+## Module-Specific Notes
+
+### platform-service
+- Auth module handles JWT and RBAC
+- Gateway module handles rate limiting
+- All users have organizationId
+
+### data-service
+- Uses JSONB for flexible schema storage
+- Dataset IDs are VARCHAR, not UUID
+
+### geo-service
+- PostGIS extensions required
+- Geometry columns need SRID specification
+
+## Testing Patterns
+
+### Unit Tests
+```java
+@ExtendWith(MockitoExtension.class)
+class MyServiceTest {
+    @Mock private MyRepository repository;
+    @InjectMocks private MyService service;
+
+    @Test
+    void shouldDoSomething() {
+        // Given
+        when(repository.findById(any())).thenReturn(Optional.of(entity));
+
+        // When
+        var result = service.doSomething(request);
+
+        // Then
+        assertThat(result).isNotNull();
+    }
+}
+```
+
+### Controller Tests
+```java
+@WebMvcTest(MyController.class)
+class MyControllerTest {
+    @Autowired private MockMvc mockMvc;
+    @MockBean private MyService service;
+
+    @Test
+    void shouldReturnOk() throws Exception {
+        mockMvc.perform(get("/v1/resources"))
+            .andExpect(status().isOk());
+    }
+}
+```
+
+## Progress Documentation
+
+When completing a story, append to progress.txt:
+```
+---
+## [YYYY-MM-DD HH:MM] Story US-XXX: Title
+
+### Implemented
+- What was done
+
+### Files Changed
+- path/to/file.java
+
+### Learnings
+- Patterns discovered
+- Gotchas encountered
+- Tips for future iterations
+```
+
+## Useful Commands
+
+```bash
+# Compile specific module
+./mvnw compile -pl module-name
+
+# Run tests
+./mvnw test -pl module-name
+
+# Format code
+./mvnw spotless:apply
+
+# Run single service
+./mvnw spring-boot:run -pl service-app
+
+# Check migration status
+./mvnw flyway:info -pl service-app
+```

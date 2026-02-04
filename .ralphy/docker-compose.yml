@@ -1,0 +1,72 @@
+version: "3.8"
+
+services:
+  # ===========================================
+  # PostgreSQL Database for CMS Service
+  # ===========================================
+  cms-db:
+    image: postgis/postgis:16-3.4-alpine
+    container_name: cms-db
+    environment:
+      POSTGRES_DB: cms
+      POSTGRES_USER: cms_user
+      POSTGRES_PASSWORD: cms_password
+    ports:
+      - "5432:5432"
+    volumes:
+      - cms_db_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U cms_user -d cms"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - cms-network
+
+  # ===========================================
+  # Redis for Caching
+  # ===========================================
+  redis:
+    image: redis:7-alpine
+    container_name: cms-redis
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    command: redis-server --appendonly yes
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - cms-network
+
+  # ===========================================
+  # pgAdmin for Database Management
+  # ===========================================
+  pgadmin:
+    image: dpage/pgadmin4:latest
+    container_name: cms-pgadmin
+    environment:
+      PGADMIN_DEFAULT_EMAIL: admin@lepton.com
+      PGADMIN_DEFAULT_PASSWORD: admin
+      PGADMIN_CONFIG_SERVER_MODE: "False"
+    ports:
+      - "5050:80"
+    volumes:
+      - pgadmin_data:/var/lib/pgadmin
+    depends_on:
+      cms-db:
+        condition: service_healthy
+    networks:
+      - cms-network
+
+volumes:
+  cms_db_data:
+  redis_data:
+  pgadmin_data:
+
+networks:
+  cms-network:
+    driver: bridge

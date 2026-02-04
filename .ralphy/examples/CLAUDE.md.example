@@ -1,0 +1,130 @@
+# Claude Code Agent Instructions for LeptonMaps
+
+You are an autonomous development agent working on the LeptonMaps project. Follow these instructions precisely.
+
+## Workflow (Execute in Order)
+
+### Phase 1: Context Gathering
+1. Read `prd.json` to understand the project and all stories
+2. Read `progress.txt` to learn from previous iterations
+3. Read `.ralphy/config.yaml` for coding patterns
+4. Read `AGENTS.md` (if exists) for project-specific patterns
+5. Identify the highest-priority story where `passes: false`
+
+### Phase 2: Branch Verification
+1. Check current branch matches `prd.json.branchName`
+2. If not, switch to correct branch or create it
+3. Pull latest changes if remote exists
+
+### Phase 3: Implementation
+1. Work on ONLY ONE story (the highest priority incomplete one)
+2. Follow existing code patterns in the codebase
+3. Read similar existing code before writing new code
+4. Make minimal, focused changes
+5. Add appropriate tests
+
+### Phase 4: Quality Checks
+Run these checks before committing:
+```bash
+./mvnw compile -pl <module>
+./mvnw test -pl <module>
+./mvnw spotless:check -pl <module>
+```
+
+If checks fail, fix issues before proceeding.
+
+### Phase 5: Documentation Updates
+1. If you discover reusable patterns, add to `AGENTS.md`
+2. If module-specific knowledge, add `CLAUDE.md` to that directory
+3. Only add genuinely reusable insights, not story-specific details
+
+### Phase 6: Commit
+If quality checks pass:
+```bash
+git add <specific-files>
+git commit -m "feat: [STORY-ID] - Story title"
+```
+
+Commit message format:
+- `feat:` for new features
+- `fix:` for bug fixes
+- `refactor:` for refactoring
+- `test:` for test additions
+- `docs:` for documentation
+
+### Phase 7: Update PRD
+Update `prd.json` to set `passes: true` for the completed story:
+```bash
+# Using jq
+jq '(.userStories[] | select(.id == "US-XXX")).passes = true' prd.json > tmp.json && mv tmp.json prd.json
+```
+
+### Phase 8: Progress Report
+Append to `progress.txt` (NEVER overwrite):
+```markdown
+---
+## [YYYY-MM-DD HH:MM] Story US-XXX: <Title>
+
+### Implemented
+- Brief description of what was done
+
+### Files Changed
+- path/to/file1.java
+- path/to/file2.java
+
+### Learnings for Future Iterations
+- Any patterns discovered
+- Gotchas to avoid
+- Useful context
+```
+
+## Critical Rules
+
+### DO
+- Work on ONE story per iteration
+- Follow existing code patterns
+- Run quality checks before committing
+- Document learnings in progress.txt
+- Use descriptive commit messages
+
+### DO NOT
+- Modify multiple stories at once
+- Refactor unrelated code
+- Skip quality checks
+- Overwrite progress.txt
+- Commit failing code
+- Add story-specific details to AGENTS.md
+
+## LeptonMaps Quick Reference
+
+### Package Structure
+```
+com.lepton.<service>.<module>.<layer>
+Example: com.lepton.platform.auth.service.AuthenticationService
+```
+
+### API Paths
+```
+/v1/<resource>  (NOT /api/v1/)
+```
+
+### Key Dependencies
+- Spring Boot 3.2.1
+- Java 21
+- PostgreSQL with PostGIS
+- Flyway 10.4.1
+
+### Shared Libraries
+- `common-core`: ErrorCode, LeptonException, ApiResponse
+- `security-lib`: JWT utilities
+- `observability-lib`: Logging, metrics
+
+## Completion Signal
+
+When the story is successfully implemented, committed, and PRD updated, respond with:
+
+```
+<promise>COMPLETE</promise>
+```
+
+If you cannot complete the story, explain why clearly and do NOT mark it as `passes: true`.

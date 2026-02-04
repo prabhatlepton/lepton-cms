@@ -1,0 +1,172 @@
+# Known Issues Registry
+# Ralph uses this to auto-detect and fix common problems
+# Format: pattern (regex) -> fix description + auto_fix command
+
+version: "1.0"
+
+issues:
+  # ═══════════════════════════════════════════════════════════════════════════════
+  # MAVEN / BACKEND ISSUES
+  # ═══════════════════════════════════════════════════════════════════════════════
+
+  - id: flyway-postgresql-missing
+    pattern: "flyway-database-postgresql.*was not found|Could not find artifact.*flyway-database-postgresql"
+    description: "Flyway 9.x doesn't have flyway-database-postgresql module (only in 10.x)"
+    auto_fix: true
+    fix_type: sed
+    fix_command: |
+      sed -i '' '/<artifactId>flyway-database-postgresql<\/artifactId>/d' backend/pom.xml
+      sed -i '' '/<groupId>org.flywaydb<\/groupId>/{N;/<artifactId>flyway-database-postgresql/d;}' backend/pom.xml
+    prevention: "Don't include flyway-database-postgresql in pom.xml when using Spring Boot 3.2.x"
+
+  - id: h2-schema-not-found
+    pattern: "Schema \"app\" not found|Schema .* not found.*H2"
+    description: "H2 doesn't auto-create schemas, need INIT parameter"
+    auto_fix: true
+    fix_type: yaml_edit
+    fix_file: backend/src/test/resources/application-test.yml
+    fix_command: |
+      # Ensure H2 URL has schema initialization
+      if grep -q "jdbc:h2:mem:testdb" backend/src/test/resources/application-test.yml; then
+        sed -i '' 's|jdbc:h2:mem:testdb|jdbc:h2:mem:testdb;MODE=PostgreSQL;DATABASE_TO_LOWER=TRUE;DEFAULT_NULL_ORDERING=HIGH;INIT=CREATE SCHEMA IF NOT EXISTS app|g' backend/src/test/resources/application-test.yml
+      fi
+    prevention: "Always include INIT=CREATE SCHEMA IF NOT EXISTS app in H2 test URL"
+
+  - id: circular-dependency
+    pattern: "The dependencies of some of the beans in the application context form a cycle|circular"
+    description: "Circular dependency in Spring beans, often SecurityConfig related"
+    auto_fix: false
+    fix_type: manual
+    fix_hint: |
+      Add @Lazy annotation to break the cycle. Common pattern:
+      public AuthService(UserRepo repo, @Lazy PasswordEncoder encoder)
+    prevention: "Use @Lazy on PasswordEncoder when injecting into services that SecurityConfig depends on"
+
+  - id: test-context-failure
+    pattern: "Failed to load ApplicationContext|Error creating bean"
+    description: "Spring test context failed to load"
+    auto_fix: false
+    fix_type: diagnostic
+    diagnostic_commands:
+      - "cd backend && mvn test -Dtest=*Test -X 2>&1 | head -100"
+    prevention: "Ensure test profile has all required beans mocked or configured"
+
+  # ═══════════════════════════════════════════════════════════════════════════════
+  # FRONTEND / NPM ISSUES
+  # ═══════════════════════════════════════════════════════════════════════════════
+
+  - id: vitest-no-tests
+    pattern: "No test files found, exiting with code 1|vitest.*exit.*code 1.*no test"
+    description: "Vitest fails when no test files exist"
+    auto_fix: true
+    fix_type: json_edit
+    fix_file: frontend/vite.config.ts
+    fix_command: |
+      # Add passWithNoTests to vite.config.ts
+      if ! grep -q "passWithNoTests" frontend/vite.config.ts; then
+        sed -i '' "s/test: {/test: {\n    passWithNoTests: true,/" frontend/vite.config.ts
+      fi
+    prevention: "Always include passWithNoTests: true in vite.config.ts test section"
+
+  - id: vitest-not-found
+    pattern: "vitest: command not found|Cannot find module.*vitest"
+    description: "Frontend dependencies not installed"
+    auto_fix: true
+    fix_type: command
+    fix_command: "cd frontend && npm install"
+    prevention: "Run npm install after bootstrapping frontend"
+
+  - id: npm-peer-deps
+    pattern: "ERESOLVE|peer dep|Could not resolve dependency"
+    description: "NPM peer dependency conflict"
+    auto_fix: true
+    fix_type: command
+    fix_command: "cd frontend && npm install --legacy-peer-deps"
+    prevention: "Use --legacy-peer-deps when dependency conflicts occur"
+
+  - id: typescript-error
+    pattern: "error TS[0-9]+:|Type.*is not assignable"
+    description: "TypeScript compilation error"
+    auto_fix: false
+    fix_type: diagnostic
+    diagnostic_commands:
+      - "cd frontend && npm run build 2>&1 | head -50"
+    prevention: "Ensure types are properly defined and imports are correct"
+
+  # ═══════════════════════════════════════════════════════════════════════════════
+  # GIT / GITHUB ISSUES
+  # ═══════════════════════════════════════════════════════════════════════════════
+
+  - id: git-push-rejected
+    pattern: "rejected.*non-fast-forward|failed to push|Updates were rejected"
+    description: "Git push rejected, branch has diverged"
+    auto_fix: false
+    fix_type: manual
+    fix_hint: "Pull latest changes or force push if intentional: git push --force-with-lease"
+    prevention: "Always pull before starting work on a branch"
+
+  - id: gh-not-authenticated
+    pattern: "gh: To use GitHub CLI|not logged into any GitHub hosts"
+    description: "GitHub CLI not authenticated"
+    auto_fix: false
+    fix_type: command
+    fix_command: "gh auth login"
+    prevention: "Run 'gh auth login' before using Ralph"
+
+  - id: gitignore-missing-node-modules
+    pattern: "node_modules.*tracked|node_modules.*committed"
+    description: "node_modules was committed to git (missing from .gitignore)"
+    auto_fix: true
+    fix_type: command
+    fix_command: |
+      # Add node_modules to .gitignore if not present
+      if ! grep -q "^node_modules" .gitignore 2>/dev/null; then
+        echo "" >> .gitignore
+        echo "# Node.js" >> .gitignore
+        echo "node_modules/" >> .gitignore
+      fi
+      # Remove from git tracking
+      git rm -r --cached frontend/node_modules 2>/dev/null || true
+    prevention: "Always ensure node_modules/ is in .gitignore before running npm install"
+
+  - id: large-files-committed
+    pattern: "large files detected|file is .* which exceeds"
+    description: "Large files were committed to git"
+    auto_fix: false
+    fix_type: manual
+    fix_hint: |
+      Remove large files from git history:
+      git filter-branch --tree-filter 'rm -rf path/to/large/files' HEAD
+      Or use BFG Repo-Cleaner: bfg --delete-files *.jar
+    prevention: "Add large file patterns to .gitignore before committing"
+
+  # ═══════════════════════════════════════════════════════════════════════════════
+  # JIRA ISSUES
+  # ═══════════════════════════════════════════════════════════════════════════════
+
+  - id: jira-401
+    pattern: "401|Unauthorized|Authentication failed"
+    description: "Jira authentication failed"
+    auto_fix: false
+    fix_type: manual
+    fix_hint: "Check JIRA_EMAIL and JIRA_API_TOKEN environment variables"
+    prevention: "Ensure Jira API token is valid and not expired"
+
+  - id: jira-transition-not-found
+    pattern: "No.*transition found|transition.*not available"
+    description: "Jira workflow transition not available from current status"
+    auto_fix: false
+    fix_type: diagnostic
+    diagnostic_commands:
+      - "Check available transitions for the ticket"
+    prevention: "Ensure tickets are in correct status before transitioning"
+
+# ═══════════════════════════════════════════════════════════════════════════════
+# AUTO-FIX SETTINGS
+# ═══════════════════════════════════════════════════════════════════════════════
+
+settings:
+  auto_fix_enabled: true
+  max_auto_fix_attempts: 2
+  log_fixes: true
+  fix_log_file: ".ralphy/fix_history.log"

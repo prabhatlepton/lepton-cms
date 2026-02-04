@@ -1,0 +1,255 @@
+# Ralph Configuration
+# Generic fullstack application (Backend + Frontend)
+
+name: ralph
+version: "2.0"
+
+# ═══════════════════════════════════════════════════════════════════════════════
+# PROJECT STRUCTURE (Simplified Monolithic)
+# ═══════════════════════════════════════════════════════════════════════════════
+#
+# project-root/
+# ├── backend/                  # Spring Boot monolithic app
+# │   ├── pom.xml
+# │   └── src/main/java/com/<group>/<package>/
+# │       ├── Application.java
+# │       ├── product/          # Feature package
+# │       │   ├── Product.java
+# │       │   ├── ProductRepository.java
+# │       │   ├── ProductService.java
+# │       │   └── ProductController.java
+# │       └── ...
+# │
+# ├── frontend/                 # React + TypeScript app
+# │   ├── package.json
+# │   └── src/
+# │       ├── components/
+# │       ├── pages/
+# │       ├── services/
+# │       └── hooks/
+# │
+# └── .ralphy/                  # Ralph configuration (this)
+#
+# ═══════════════════════════════════════════════════════════════════════════════
+
+# ═══════════════════════════════════════════════════════════════════════════════
+# BACKEND CONFIGURATION (Spring Boot - Monolithic)
+# ═══════════════════════════════════════════════════════════════════════════════
+
+backend:
+  language: java
+  framework: spring-boot
+  version: "3.2"
+  structure: monolithic
+
+  paths:
+    root: backend
+    source: backend/src/main/java
+    resources: backend/src/main/resources
+    migrations: backend/src/main/resources/db/migration
+    tests: backend/src/test/java
+
+  commands:
+    build: "cd backend && mvn clean compile"
+    test: "cd backend && mvn test"
+    package: "cd backend && mvn package -DskipTests"
+
+  conventions:
+    # Package structure: com.<group>.<package>.<feature>
+    # Example: com.example.app.product.ProductService
+    package_pattern: "com.{group}.{package}.{feature}"
+
+    # Entity conventions
+    primary_key: UUID
+    timestamps: Instant
+    schema: app
+
+    # DI and coding style
+    dependency_injection: constructor  # @RequiredArgsConstructor, not @Autowired
+    dto_style: records                 # Java records nested in Service class
+    api_prefix: "/v1"
+
+    # Naming
+    entity_suffix: ""                  # Product (not ProductEntity)
+    repository_suffix: "Repository"
+    service_suffix: "Service"
+    controller_suffix: "Controller"
+
+  rules:
+    - "Use @Entity with @Table(name, schema='app')"
+    - "UUID primary key with @GeneratedValue(strategy = GenerationType.UUID)"
+    - "Lombok: @Getter @Setter @NoArgsConstructor @AllArgsConstructor @Builder"
+    - "@RequiredArgsConstructor for DI, NEVER @Autowired"
+    - "@Transactional on service methods, never on controllers"
+    - "Java records for DTOs, nested inside Service class"
+    - "API paths: /v1/resource (not /api/v1/)"
+    - "Flyway migrations: V{n}__{description}.sql"
+    - "IMPORTANT: Avoid circular dependencies in Spring beans"
+    - "If AuthService needs PasswordEncoder from SecurityConfig, use @Lazy: public AuthService(UserRepo repo, @Lazy PasswordEncoder encoder)"
+    - "Keep SecurityConfig minimal - only define security filter chain and passwordEncoder bean"
+    - "JwtAuthenticationFilter should not depend on services that need beans from SecurityConfig"
+
+  patterns:
+    entity: |
+      @Entity
+      @Table(name = "{table}", schema = "app")
+      @Getter @Setter @NoArgsConstructor @AllArgsConstructor @Builder
+      public class {Entity} {
+          @Id
+          @GeneratedValue(strategy = GenerationType.UUID)
+          private UUID id;
+
+          @Column(nullable = false)
+          private String name;
+
+          @Column(name = "created_at", nullable = false, updatable = false)
+          private Instant createdAt;
+
+          @PrePersist
+          protected void onCreate() { createdAt = Instant.now(); }
+      }
+
+    service: |
+      @Service
+      @RequiredArgsConstructor
+      @Slf4j
+      public class {Entity}Service {
+          private final {Entity}Repository repository;
+
+          public record Create{Entity}Request(String name) {}
+          public record {Entity}Response(UUID id, String name, Instant createdAt) {}
+
+          @Transactional
+          public {Entity}Response create(Create{Entity}Request request) {
+              var entity = {Entity}.builder().name(request.name()).build();
+              var saved = repository.save(entity);
+              return new {Entity}Response(saved.getId(), saved.getName(), saved.getCreatedAt());
+          }
+      }
+
+    controller: |
+      @RestController
+      @RequestMapping("/v1/{entities}")
+      @RequiredArgsConstructor
+      public class {Entity}Controller {
+          private final {Entity}Service service;
+
+          @PostMapping
+          public ResponseEntity<{Entity}Response> create(@Valid @RequestBody Create{Entity}Request request) {
+              return ResponseEntity.status(HttpStatus.CREATED).body(service.create(request));
+          }
+      }
+
+# ═══════════════════════════════════════════════════════════════════════════════
+# FRONTEND CONFIGURATION (React + TypeScript)
+# ═══════════════════════════════════════════════════════════════════════════════
+
+frontend:
+  language: typescript
+  framework: react
+  bundler: vite
+
+  paths:
+    root: frontend
+    source: frontend/src
+    components: frontend/src/components
+    pages: frontend/src/pages
+    services: frontend/src/services
+    hooks: frontend/src/hooks
+    types: frontend/src/types
+
+  commands:
+    install: "cd frontend && npm install"
+    dev: "cd frontend && npm run dev"
+    build: "cd frontend && npm run build"
+    test: "cd frontend && npm test"
+    lint: "cd frontend && npm run lint"
+
+  conventions:
+    components: functional           # Functional components with hooks
+    state_management: tanstack-query # TanStack Query for server state
+    styling: tailwind               # Tailwind CSS
+    api_client: axios
+    file_naming: PascalCase          # Components: Button.tsx, ProductList.tsx
+
+  rules:
+    - "Functional components only, no class components"
+    - "TypeScript for all files"
+    - "TanStack Query for data fetching and caching"
+    - "Tailwind CSS for styling"
+    - "Axios with interceptors for API calls"
+    - "Custom hooks for reusable logic"
+    - "Types in separate files or co-located"
+
+  patterns:
+    component: |
+      interface {Component}Props {
+        // props
+      }
+
+      export function {Component}({ }: {Component}Props) {
+        return (
+          <div className="">
+            {/* content */}
+          </div>
+        )
+      }
+
+    hook: |
+      import { useQuery } from '@tanstack/react-query'
+      import api from '../services/api'
+
+      export function use{Entity}List() {
+        return useQuery({
+          queryKey: ['{entities}'],
+          queryFn: () => api.get('/v1/{entities}').then(res => res.data)
+        })
+      }
+
+    service: |
+      import api from './api'
+
+      export const {entity}Service = {
+        getAll: () => api.get<{Entity}[]>('/v1/{entities}'),
+        getById: (id: string) => api.get<{Entity}>(`/v1/{entities}/${id}`),
+        create: (data: Create{Entity}) => api.post<{Entity}>('/v1/{entities}', data),
+        update: (id: string, data: Update{Entity}) => api.put<{Entity}>(`/v1/{entities}/${id}`, data),
+        delete: (id: string) => api.delete(`/v1/{entities}/${id}`)
+      }
+
+# ═══════════════════════════════════════════════════════════════════════════════
+# TESTING
+# ═══════════════════════════════════════════════════════════════════════════════
+
+testing:
+  backend:
+    framework: junit5
+    command: "cd backend && mvn test"
+    profile: test
+    database: h2  # In-memory for tests
+
+  frontend:
+    framework: vitest
+    command: "cd frontend && npm test"
+    coverage: "cd frontend && npm run test:coverage"
+
+# ═══════════════════════════════════════════════════════════════════════════════
+# BOUNDARIES (Files Ralph should not modify)
+# ═══════════════════════════════════════════════════════════════════════════════
+
+boundaries:
+  never_touch:
+    - "*.lock"
+    - ".git/**"
+    - ".idea/**"
+    - "*.iml"
+    - "target/**"
+    - "node_modules/**"
+    - ".mvn/wrapper/**"
+    - "mvnw"
+    - "mvnw.cmd"
+    - "**/*.jar"
+    - "**/*.class"
+    - ".ralphy/**"
+    - "dist/**"
+    - "build/**"

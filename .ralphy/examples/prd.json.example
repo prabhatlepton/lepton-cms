@@ -1,0 +1,79 @@
+{
+  "project": "LeptonMaps Feature",
+  "branchName": "feature/user-notifications",
+  "description": "Add notification system to platform-service for user alerts and activity updates",
+  "userStories": [
+    {
+      "id": "US-001",
+      "title": "Create notification database schema",
+      "description": "Create Flyway migration for notifications table with proper indexes",
+      "acceptanceCriteria": [
+        "Create V{n}__create_notifications_table.sql migration",
+        "Table has: id (UUID), user_id, type, title, message, read, created_at",
+        "Indexes on user_id and created_at",
+        "Migration runs successfully"
+      ],
+      "priority": 1,
+      "passes": false,
+      "notes": "Use SET search_path TO platform; Follow existing migration patterns"
+    },
+    {
+      "id": "US-002",
+      "title": "Create Notification entity and repository",
+      "description": "Create JPA entity and Spring Data repository for notifications",
+      "acceptanceCriteria": [
+        "Notification.java entity with proper annotations",
+        "NotificationRepository.java extending JpaRepository<Notification, UUID>",
+        "Custom query methods: findByUserId, countUnreadByUserId",
+        "Entity compiles and matches database schema"
+      ],
+      "priority": 2,
+      "passes": false,
+      "notes": "Follow User entity pattern in auth-module"
+    },
+    {
+      "id": "US-003",
+      "title": "Create NotificationService",
+      "description": "Create service with business logic for notifications",
+      "acceptanceCriteria": [
+        "NotificationService.java with @Service annotation",
+        "Methods: create, getByUserId (paginated), markAsRead, markAllAsRead, getUnreadCount",
+        "Nested record DTOs: CreateNotificationRequest, NotificationResponse",
+        "Use LeptonException for errors",
+        "Unit tests with >80% coverage"
+      ],
+      "priority": 3,
+      "passes": false,
+      "notes": "Follow AuthenticationService pattern with nested records"
+    },
+    {
+      "id": "US-004",
+      "title": "Create NotificationController",
+      "description": "Create REST endpoints for notification management",
+      "acceptanceCriteria": [
+        "NotificationController.java at /v1/notifications",
+        "Endpoints: GET /, GET /unread-count, PUT /{id}/read, PUT /read-all",
+        "Proper ResponseEntity usage",
+        "Integration with X-User-Id header",
+        "Controller tests with @WebMvcTest"
+      ],
+      "priority": 4,
+      "passes": false,
+      "notes": "Follow AuthController pattern"
+    },
+    {
+      "id": "US-005",
+      "title": "Add Kafka event integration",
+      "description": "Publish notification events to Kafka for async processing",
+      "acceptanceCriteria": [
+        "NotificationEvent.java record in events/ package",
+        "NotificationEventPublisher service",
+        "Publish event when notification is created",
+        "Topic: platform.notifications"
+      ],
+      "priority": 5,
+      "passes": false,
+      "notes": "Follow SubscriptionEventPublisher pattern in billing-module"
+    }
+  ]
+}
