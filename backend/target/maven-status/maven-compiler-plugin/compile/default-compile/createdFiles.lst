@@ -9,6 +9,8 @@ com/example/app/Application.class
 com/example/app/product/ProductService$CreateProductRequest.class
 com/example/app/industry/IndustryRepository.class
 com/example/app/casestudy/CaseStudyService.class
+com/example/app/blogpost/BlogPost.class
+com/example/app/blogpost/BlogPost$BlogPostBuilder.class
 com/example/app/casestudy/CaseStudyService$UpdateCaseStudyRequest.class
 com/example/app/casestudy/CaseStudy.class
 com/example/app/casestudy/CaseStudyService$ProductSummaryDto.class
@@ -25,5 +27,6 @@ com/example/app/casestudy/CaseStudyRepository.class
 com/example/app/industry/IndustryService$IndustrySummaryDto.class
 com/example/app/casestudy/CaseStudyService$CaseStudyDto.class
 com/example/app/casestudy/CaseStudyController.class
+com/example/app/blogpost/BlogPostRepository.class
 com/example/app/product/Product.class
 com/example/app/product/ProductService$UpdateProductRequest.class
