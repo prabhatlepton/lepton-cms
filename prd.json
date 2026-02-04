@@ -1,70 +1,10 @@
 {
   "project": "LMT Sprint",
-  "branchName": "feature/lmt-124",
+  "branchName": "feature/lmt-128",
   "description": "Tickets synced from Jira project LMT",
   "syncedFromJira": true,
-  "syncedAt": "2026-02-04T02:57:11Z",
+  "syncedAt": "2026-02-04T03:33:28Z",
   "userStories": [
-    {
-      "id": "LMT-124",
-      "title": "Create Blog Post Entity",
-      "description": "See Jira ticket for details",
-      "acceptanceCriteria": [
-        "Implement as described in Jira ticket"
-      ],
-      "priority": 3,
-      "passes": true,
-      "notes": "Labels: backend, cms, entity, fullstack",
-      "jiraUrl": "https://leptonsoftware-team.atlassian.net/browse/LMT-124"
-    },
-    {
-      "id": "LMT-125",
-      "title": "Add Blog API Endpoints",
-      "description": "See Jira ticket for details",
-      "acceptanceCriteria": [
-        "Implement as described in Jira ticket"
-      ],
-      "priority": 3,
-      "passes": true,
-      "notes": "Labels: api, backend, cms, fullstack",
-      "jiraUrl": "https://leptonsoftware-team.atlassian.net/browse/LMT-125"
-    },
-    {
-      "id": "LMT-126",
-      "title": "Create Lead Entity",
-      "description": "See Jira ticket for details",
-      "acceptanceCriteria": [
-        "Implement as described in Jira ticket"
-      ],
-      "priority": 3,
-      "passes": true,
-      "notes": "Labels: backend, cms, entity, fullstack",
-      "jiraUrl": "https://leptonsoftware-team.atlassian.net/browse/LMT-126"
-    },
-    {
-      "id": "LMT-127",
-      "title": "Add Lead API Endpoints",
-      "description": "See Jira ticket for details",
-      "acceptanceCriteria": [
-        "Implement as described in Jira ticket"
-      ],
-      "priority": 3,
-      "passes": false,
-      "notes": "Labels: api, backend, cms, fullstack",
-      "jiraUrl": "https://leptonsoftware-team.atlassian.net/browse/LMT-127"
-    },
-    {
-      "id": "LMT-128",
-      "title": "Add Authentication Module",
-      "description": "See Jira ticket for details",
-      "acceptanceCriteria": [
-        "Implement as described in Jira ticket"
-      ],
-      "priority": 3,
-      "passes": false,
-      "notes": "Labels: auth, backend, cms, fullstack",
-      "jiraUrl": "https://leptonsoftware-team.atlassian.net/browse/LMT-128"
-    },
     {
       "id": "LMT-129",
       "title": "Setup Frontend Project Structure",
