@@ -9,6 +9,7 @@ export { Heading, Text } from './Typography'
 export { default as Container } from './Container'
 export { default as Alert } from './Alert'
 export { default as EmptyState } from './EmptyState'
+export { default as ContactForm } from './ContactForm'
 
 // Layout components
 export { Header, Footer, Sidebar, MainLayout, PageHeader } from './layout'
