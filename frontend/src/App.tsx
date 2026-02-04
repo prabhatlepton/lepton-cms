@@ -8,6 +8,7 @@ import CaseStudyDetail from './pages/CaseStudyDetail'
 import Blog from './pages/Blog'
 import BlogDetail from './pages/BlogDetail'
 import Contact from './pages/Contact'
+import AdminLogin from './pages/AdminLogin'
 
 const queryClient = new QueryClient()
 
@@ -24,6 +25,7 @@ function App() {
           <Route path="/blog" element={<Blog />} />
           <Route path="/blog/:slug" element={<BlogDetail />} />
           <Route path="/contact" element={<Contact />} />
+          <Route path="/admin/login" element={<AdminLogin />} />
         </Routes>
       </BrowserRouter>
     </QueryClientProvider>
