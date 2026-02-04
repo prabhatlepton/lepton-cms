@@ -11,6 +11,10 @@
 /Users/lepton/learning/claude-learning/backend/src/main/java/com/example/app/industry/IndustryController.java
 /Users/lepton/learning/claude-learning/backend/src/main/java/com/example/app/industry/IndustryRepository.java
 /Users/lepton/learning/claude-learning/backend/src/main/java/com/example/app/industry/IndustryService.java
+/Users/lepton/learning/claude-learning/backend/src/main/java/com/example/app/lead/Lead.java
+/Users/lepton/learning/claude-learning/backend/src/main/java/com/example/app/lead/LeadController.java
+/Users/lepton/learning/claude-learning/backend/src/main/java/com/example/app/lead/LeadRepository.java
+/Users/lepton/learning/claude-learning/backend/src/main/java/com/example/app/lead/LeadService.java
 /Users/lepton/learning/claude-learning/backend/src/main/java/com/example/app/product/Product.java
 /Users/lepton/learning/claude-learning/backend/src/main/java/com/example/app/product/ProductController.java
 /Users/lepton/learning/claude-learning/backend/src/main/java/com/example/app/product/ProductRepository.java

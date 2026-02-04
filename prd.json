@@ -25,7 +25,7 @@
         "Implement as described in Jira ticket"
       ],
       "priority": 3,
-      "passes": false,
+      "passes": true,
       "notes": "Labels: api, backend, cms, fullstack",
       "jiraUrl": "https://leptonsoftware-team.atlassian.net/browse/LMT-125"
     },
