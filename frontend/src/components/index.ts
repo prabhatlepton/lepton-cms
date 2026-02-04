@@ -9,3 +9,6 @@ export { Heading, Text } from './Typography'
 export { default as Container } from './Container'
 export { default as Alert } from './Alert'
 export { default as EmptyState } from './EmptyState'
+
+// Layout components
+export { Header, Footer, Sidebar, MainLayout, PageHeader } from './layout'
