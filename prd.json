@@ -157,7 +157,7 @@
         "Implement as described in Jira ticket"
       ],
       "priority": 3,
-      "passes": false,
+      "passes": true,
       "notes": "Labels: admin, cms, frontend, fullstack",
       "jiraUrl": "https://leptonsoftware-team.atlassian.net/browse/LMT-141"
     },
