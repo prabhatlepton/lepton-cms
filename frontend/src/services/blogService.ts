@@ -1,5 +1,5 @@
 import api from './api'
-import { BlogPost } from '@/types'
+import { BlogPost, BlogPostSummary } from '@/types'
 
 export const blogService = {
   getAll: async (): Promise<BlogPost[]> => {
@@ -34,6 +34,17 @@ export const blogService = {
 
   getByIndustryId: async (industryId: string): Promise<BlogPost[]> => {
     const response = await api.get<BlogPost[]>(`/v1/blog-posts/industry/${industryId}`)
+    return response.data
+  },
+
+  incrementViewCount: async (id: string): Promise<void> => {
+    await api.post(`/v1/blog-posts/${id}/view`)
+  },
+
+  getRelatedPosts: async (id: string, limit: number = 3): Promise<BlogPostSummary[]> => {
+    const response = await api.get<BlogPostSummary[]>(`/v1/blog-posts/${id}/related`, {
+      params: { limit },
+    })
     return response.data
   },
 }

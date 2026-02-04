@@ -91,6 +91,10 @@ public class BlogPost {
     @Builder.Default
     private Integer displayOrder = 0;
 
+    @Column(name = "view_count", nullable = false)
+    @Builder.Default
+    private Long viewCount = 0L;
+
     @Column(name = "published_at")
     private Instant publishedAt;
 

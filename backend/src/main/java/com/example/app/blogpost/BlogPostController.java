@@ -77,4 +77,17 @@ public class BlogPostController {
     public ResponseEntity<List<BlogPostService.BlogPostDto>> getBlogPostsByIndustryId(@PathVariable UUID industryId) {
         return ResponseEntity.ok(blogPostService.findByIndustryId(industryId));
     }
+
+    @PostMapping("/{id}/view")
+    public ResponseEntity<Void> incrementViewCount(@PathVariable UUID id) {
+        blogPostService.incrementViewCount(id);
+        return ResponseEntity.ok().build();
+    }
+
+    @GetMapping("/{id}/related")
+    public ResponseEntity<List<BlogPostService.BlogPostSummaryDto>> getRelatedPosts(
+            @PathVariable UUID id,
+            @org.springframework.web.bind.annotation.RequestParam(defaultValue = "3") int limit) {
+        return ResponseEntity.ok(blogPostService.findRelatedPosts(id, limit));
+    }
 }

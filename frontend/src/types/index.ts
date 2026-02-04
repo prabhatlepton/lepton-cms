@@ -61,9 +61,21 @@ export interface BlogPost {
   isFeatured: boolean;
   isActive: boolean;
   displayOrder: number;
+  viewCount: number;
   publishedAt?: string;
   createdAt: string;
   updatedAt: string;
+}
+
+export interface BlogPostSummary {
+  id: string;
+  title: string;
+  slug: string;
+  summary?: string;
+  author?: string;
+  thumbnailUrl?: string;
+  isFeatured: boolean;
+  publishedAt?: string;
 }
 
 export type LeadStatus = 'NEW' | 'CONTACTED' | 'QUALIFIED' | 'CONVERTED' | 'CLOSED';

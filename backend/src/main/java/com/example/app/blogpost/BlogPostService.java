@@ -7,6 +7,7 @@ import com.example.app.product.Product;
 import com.example.app.product.ProductRepository;
 import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -39,6 +40,7 @@ public class BlogPostService {
             Boolean isFeatured,
             Boolean isActive,
             Integer displayOrder,
+            Long viewCount,
             Instant publishedAt,
             Instant createdAt,
             Instant updatedAt
@@ -65,6 +67,7 @@ public class BlogPostService {
                     blogPost.getIsFeatured(),
                     blogPost.getIsActive(),
                     blogPost.getDisplayOrder(),
+                    blogPost.getViewCount(),
                     blogPost.getPublishedAt(),
                     blogPost.getCreatedAt(),
                     blogPost.getUpdatedAt()
@@ -306,6 +309,45 @@ public class BlogPostService {
         }
         return blogPostRepository.findByIndustriesIdAndIsActiveTrue(industryId).stream()
                 .map(BlogPostDto::fromEntity)
+                .toList();
+    }
+
+    @Transactional
+    public void incrementViewCount(UUID id) {
+        if (!blogPostRepository.existsById(id)) {
+            throw new EntityNotFoundException("Blog post not found with id: " + id);
+        }
+        blogPostRepository.incrementViewCount(id);
+    }
+
+    @Transactional(readOnly = true)
+    public List<BlogPostSummaryDto> findRelatedPosts(UUID blogPostId, int limit) {
+        BlogPost blogPost = blogPostRepository.findById(blogPostId)
+                .orElseThrow(() -> new EntityNotFoundException("Blog post not found with id: " + blogPostId));
+
+        List<UUID> industryIds = blogPost.getIndustries().stream()
+                .map(Industry::getId)
+                .toList();
+
+        List<BlogPost> relatedPosts;
+        if (!industryIds.isEmpty()) {
+            relatedPosts = blogPostRepository.findRelatedPostsByIndustries(blogPostId, industryIds, PageRequest.of(0, limit));
+            if (relatedPosts.size() < limit) {
+                List<UUID> existingIds = relatedPosts.stream().map(BlogPost::getId).toList();
+                List<BlogPost> additionalPosts = blogPostRepository.findRelatedPosts(blogPostId, PageRequest.of(0, limit - relatedPosts.size()))
+                        .stream()
+                        .filter(p -> !existingIds.contains(p.getId()))
+                        .toList();
+                relatedPosts = new java.util.ArrayList<>(relatedPosts);
+                relatedPosts.addAll(additionalPosts);
+            }
+        } else {
+            relatedPosts = blogPostRepository.findRelatedPosts(blogPostId, PageRequest.of(0, limit));
+        }
+
+        return relatedPosts.stream()
+                .limit(limit)
+                .map(BlogPostSummaryDto::fromEntity)
                 .toList();
     }
 }
